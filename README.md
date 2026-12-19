@@ -1,5 +1,4 @@
-cat <<'EOF' > README.md
-# Week 1 — Python for AI/ML: `logtriage` CLI
+# Week 1 - Python for AI/ML: `logtriage` CLI
 
 Trainee Engineering Programme · Engineering Batch 6
 
