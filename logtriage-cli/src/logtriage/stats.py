@@ -12,20 +12,26 @@ SEVERITY = {"DEBUG": 0, "INFO": 1, "WARN": 2, "ERROR": 3, "CRITICAL": 4}
 
 def at_least(records: Iterable[Record], level: str) -> list[Record]:
     """Records at `level` or more severe."""
-    # TODO 2a: keep records whose SEVERITY is >= SEVERITY[level].
-    raise NotImplementedError("TODO 2a: at_least")
+    min_rank = SEVERITY[level]
+    return [r for r in records if SEVERITY[r.level] >= min_rank]
 
 
 def count_by(records: Iterable[Record], key: str) -> Counter:
     """Count records by an attribute: 'level', 'system', 'component' or 'code'."""
     # TODO 2b: a Counter of getattr(record, key).
-    raise NotImplementedError("TODO 2b: count_by")
+    counts: Counter = Counter()
+    for r in records:
+        counts[getattr(r, key)] += 1
+    return counts
 
 
 def top(records: Iterable[Record], n: int = 10) -> list[tuple[str, str, int]]:
     """Most frequent (component, code) pairs: the first thing on-call should read."""
     # TODO 2c: count (component, code) pairs; return [(component, code, count), ...] most common first.
-    raise NotImplementedError("TODO 2c: top")
+    counts: Counter[tuple[str, str]] = Counter()
+    for r in records:
+        counts[(r.component, r.code)] +=1
+    return [(comp, code, cnt) for (comp, code), cnt in counts.most_common(n)]
 
 
 def bursts(records: Iterable[Record], window_min: int = 5, threshold: int = 20) -> list[dict]:

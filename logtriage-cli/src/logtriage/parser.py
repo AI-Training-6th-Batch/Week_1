@@ -29,17 +29,33 @@ class Record:
 
 def parse_fields(text: str) -> dict:
     """'lane=12 parcel=HL1 ms=300' -> {'lane': '12', 'parcel': 'HL1', 'ms': '300'}. Ignores tokens without '='."""
-    # TODO 1a: split on whitespace; keep tokens shaped key=value (key not empty).
-    raise NotImplementedError("TODO 1a: parse_fields")
+    result: dict[str, str] = {}
+    for token in text.split():
+        if "=" not in token:
+            continue
+        key, value = token.split("=", 1)
+        if key:
+            result[key] = value
+    return result
+
 
 
 def parse_line(line: str) -> Record | None:
     """Return a Record, or None if the line is not a valid log record."""
-    # TODO 1b: split on " | " into exactly 5 parts; strip each part.
-    #   Return None if: not 5 parts, level not in LEVELS, empty component or code,
-    #   or the timestamp does not parse with TIME_FORMAT (catch ValueError).
-    #   Otherwise return Record(time, level, component, code, parse_fields(rest)).
-    raise NotImplementedError("TODO 1b: parse_line")
+    parts = line.rstrip("\r\n").split(" | ")
+    if len(parts) != 5:
+        return None
+    
+    stamp, level, component, code, rest = (p.strip() for p in parts)
+    if level not in LEVELS or not component or not code:
+        return None
+    try: 
+        when = dt.datetime.strptime(stamp, TIME_FORMAT)
+    except ValueError:
+        return None
+    
+    return Record(when, level, component, code, parse_fields(rest))
+  
 
 
 @dataclass
@@ -53,8 +69,24 @@ class ParseStats:
 def read_records(paths: Iterable[str], stats: ParseStats | None = None) -> Iterator[Record]:
     """Stream records from many files without loading them into memory.
     Bad bytes are replaced, not fatal; blank lines are skipped and not counted as malformed."""
-    # TODO 1c: for each path, open with encoding="utf-8", errors="replace" and loop over lines.
-    #   Skip blank lines (do not count them). Count every other line in stats.lines.
-    #   parse_line -> None: stats.malformed += 1 and keep the first 5 examples (80 chars).
-    #   Otherwise stats.records += 1 and `yield` the record (a generator: never load whole files).
-    raise NotImplementedError("TODO 1c: read_records")
+    if stats is None:
+        stats = ParseStats()
+
+    for path in paths:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                stripped_line = line.rstrip("\r\n")
+                if not stripped_line.strip():
+                    continue
+                
+                stats.lines += 1
+                rec = parse_line(stripped_line)
+                if rec is None:
+                    stats.malformed += 1
+                    if len(stats.examples) < 5:
+                        stats.examples.append(stripped_line[:80])
+                    continue
+                
+                stats.records += 1
+                yield rec
+    
