@@ -34,7 +34,7 @@ Detection settings: 5-minute windows, threshold of 20 events (WARN or worse).
 |---|---|---|---:|
 | scanner.DOCK-3 | 2026-11-03 09:30 | 2026-11-03 11:00 | 695 |
 | wms-api.http | 2026-11-03 16:30 | 2026-11-03 17:15 | 308 |
-| sorter.CV-04 | 2026-11-03 14:00 | 2026-11-03 14:20 | 123 |
+| sorter.CV-04 | 2026-11-03 14:00-14:20 | 123 |
 
 ## API latency (ms)
 
@@ -49,15 +49,15 @@ Detection settings: 5-minute windows, threshold of 20 events (WARN or worse).
 ## Incident analysis and recommended actions
 
 ### scanner.DOCK-3
-- **Observation:** A burst of NO_READ warnings indicates possible scanner reading or device reliability problems.
+- **Observation:** On 3 November, scanner.DOCK-3 recorded 730 NO_READ warnings. The burst detector identified 695 qualifying WARN-or-worse events across the affected windows. This indicates possible scanner reading or device reliability problems.
 - **Recommended action:** Inspect scanner condition, camera cleanliness, lighting, parcel positioning, and device connectivity.
 
 ### wms-api.http
-- **Observation:** A burst of HTTP 500 errors occurred after the 2.14.0 deployment. The supplied incident evidence identifies a KeyError involving consignee_postcode.
-- **Recommended action:** Review the deployment changes, application exceptions, the /label endpoint, and database or dependent services.
+- **Observation:** Following the 2.14.0 deployment, the `/label` endpoint recorded 290 HTTP 500 errors during the incident period. The supplied incident evidence identifies a KeyError involving `consignee_postcode`. The burst detector identified 308 qualifying WARN-or-worse events across the affected windows.
+- **Recommended action:** Review deployment changes, application exceptions, the `/label` endpoint, and database or dependent services.
 
 ### sorter.CV-04
-- **Observation:** A burst of JAM_DETECTED events indicates possible interruptions in parcel movement.
+- **Observation:** On 3 November, sorter.CV-04 recorded 121 JAM_DETECTED events during the 14:00-14:20 incident period. The median dwell time was 6,359 ms (approximately 6.4 seconds). The burst detector identified 123 qualifying WARN-or-worse events across the affected windows.
 - **Recommended action:** Inspect the conveyor, review parcel flow, and check maintenance records.
 
 ## Malformed line examples
@@ -65,7 +65,7 @@ Detection settings: 5-minute windows, threshold of 20 events (WARN or worse).
 - `2026-11-03 06:11`
 - `2026-11-03 06:15:21,432 | INFO | scann`
 - `2026-11-03`
-- `##@@ garbled frame ## ��`
+- `##@@ garbled frame ##   `
 - `2026-11-03 08:13:06,814 | INFO | sca`
 
 ## Limitations
