@@ -30,7 +30,12 @@ class Record:
 def parse_fields(text: str) -> dict:
     """'lane=12 parcel=HL1 ms=300' -> {'lane': '12', 'parcel': 'HL1', 'ms': '300'}. Ignores tokens without '='."""
     # TODO 1a: split on whitespace; keep tokens shaped key=value (key not empty).
-    raise NotImplementedError("TODO 1a: parse_fields")
+    result = {}
+    for item in text.split():
+        key,sign,value=item.partition ("=")
+        if key and sign:
+            result[key] = value
+    return result
 
 
 def parse_line(line: str) -> Record | None:
