@@ -62,17 +62,17 @@ def numeric_summary(records: Iterable[Record], field: str) -> dict | None:
     """min / mean / p95 / max of a numeric field such as 'ms' or 'dwell_ms'."""
     values: list[float] =[]
     for r in records:
-        try: 
+        try:
             values.append(float(r.fields[field]))
         except (KeyError, ValueError, TypeError):
             continue
-    
+
     if not values:
         return None
 
     values.sort()
     n = len(values)
-    
+
     return{
         "n": n,
         "min": values[0],

@@ -68,15 +68,46 @@ def cmd_bursts(a):
     _print_rows(rows, ["component", "start", "end", "count"], a.format)
     return 0
 
+def _md_table(headers, rows):
+    lines = ["| " + " | ".join(headers) + " |",
+             "|" + " --- |" * len(headers)]
+    lines += ["| " + " | ".join(str(x) for x in row) + " |" for row in rows]
+    return "\n".join(lines)
 
 def cmd_report(a):
-    # TODO 5: build a markdown report and print it, or write it to a.out and print "wrote <path>".
-    #   Sections: title "# Log triage report"; files read; lines, records and malformed counts;
-    #   "## Top errors" table (top 5 ERROR pairs); "## Bursts" table (WARN or worse, a.window,
-    #   a.threshold); "## API latency (ms)" from numeric_summary of wms-api records' "ms" field.
-    #   Return 0, or 1 if a file is missing.
-    raise NotImplementedError("TODO 5: report")
+    recs, ps = _load(a.files, "DEBUG")  # load everything, filter per section
+    if recs is None:
+        return 1
 
+    errors = S.top(S.at_least(recs, "ERROR"), 5)
+    found = S.bursts(S.at_least(recs, "WARN"), a.window, a.threshold)
+    burst_rows = [(b["component"], b["start"].strftime("%Y-%m-%d %H:%M"),
+                   b["end"].strftime("%H:%M"), b["count"]) for b in found]
+    latency = S.numeric_summary([r for r in recs if r.system == "wms-api"], "ms")
+
+    parts = [
+        "# Log triage report",
+        "Files read:\n" + "\n".join(f"- {path}" for path in a.files),
+        f"Lines: {ps.lines}, records: {ps.records}, malformed: {ps.malformed}",
+        "## Top errors",
+        _md_table(["component", "code", "count"], errors),
+        "## Bursts",
+        f"Window: {a.window} minutes, threshold: {a.threshold}, level: WARN or worse.",
+        _md_table(["component", "start", "end", "count"], burst_rows)
+        if burst_rows else "No bursts found.",
+        "## API latency (ms)",
+        _md_table(list(latency), [latency.values()])
+        if latency else "No latency data.",
+    ]
+    text = "\n\n".join(parts) + "\n"
+
+    if a.out:
+        with open(a.out, "w", encoding="utf-8") as f:
+            f.write(text)
+        print(f"wrote {a.out}")
+    else:
+        print(text)
+    return 0
 
 def build_parser():
     p = argparse.ArgumentParser(prog="logtriage", description="Triage warehouse logs.")

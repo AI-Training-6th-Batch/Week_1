@@ -45,17 +45,17 @@ def parse_line(line: str) -> Record | None:
     parts = line.rstrip("\r\n").split(" | ")
     if len(parts) != 5:
         return None
-    
+
     stamp, level, component, code, rest = (p.strip() for p in parts)
     if level not in LEVELS or not component or not code:
         return None
-    try: 
+    try:
         when = dt.datetime.strptime(stamp, TIME_FORMAT)
     except ValueError:
         return None
-    
+
     return Record(when, level, component, code, parse_fields(rest))
-  
+
 
 
 @dataclass
@@ -78,7 +78,7 @@ def read_records(paths: Iterable[str], stats: ParseStats | None = None) -> Itera
                 stripped_line = line.rstrip("\r\n")
                 if not stripped_line.strip():
                     continue
-                
+
                 stats.lines += 1
                 rec = parse_line(stripped_line)
                 if rec is None:
@@ -86,7 +86,7 @@ def read_records(paths: Iterable[str], stats: ParseStats | None = None) -> Itera
                     if len(stats.examples) < 5:
                         stats.examples.append(stripped_line[:80])
                     continue
-                
+
                 stats.records += 1
                 yield rec
-    
+
