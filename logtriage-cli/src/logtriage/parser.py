@@ -74,4 +74,12 @@ def read_records(paths: Iterable[str], stats: ParseStats | None = None) -> Itera
     #   Skip blank lines (do not count them). Count every other line in stats.lines.
     #   parse_line -> None: stats.malformed += 1 and keep the first 5 examples (80 chars).
     #   Otherwise stats.records += 1 and `yield` the record (a generator: never load whole files).
-    raise NotImplementedError("TODO 1c: read_records")
+    
+    for path in paths:
+        with open(path, encoding="utff-8", errors="replace") as file:
+            for line in file:
+                if not line.strip():
+                    continue
+                record= parse_line(line)
+                if record is not None:
+                    yield record
