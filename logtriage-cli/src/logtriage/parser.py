@@ -44,7 +44,19 @@ def parse_line(line: str) -> Record | None:
     #   Return None if: not 5 parts, level not in LEVELS, empty component or code,
     #   or the timestamp does not parse with TIME_FORMAT (catch ValueError).
     #   Otherwise return Record(time, level, component, code, parse_fields(rest)).
-    raise NotImplementedError("TODO 1b: parse_line")
+    
+    parts = line.rstrip("\n").split("|")
+    if len(parts) != 5:
+        return None
+    time, level, componenet, code, rest = (p.strip() for p in parts)
+    
+    if level not in LEVELS or not componenet or not code:
+        return None
+    try:
+        when = dt.datetime.strptime(time, TIME_FORMAT)
+    except ValueError:
+        return None
+    return Record(when,level,componenet, code, parse_fields(rest))
 
 
 @dataclass
