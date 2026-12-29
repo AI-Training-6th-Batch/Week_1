@@ -22,8 +22,11 @@ def at_least(records: Iterable[Record], level: str) -> list[Record]:
 
 def count_by(records: Iterable[Record], key: str) -> Counter:
     """Count records by an attribute: 'level', 'system', 'component' or 'code'."""
-    # TODO 2b: a Counter of getattr(record, key).
-    raise NotImplementedError("TODO 2b: count_by")
+    counts = Counter()
+    for record in records:
+        value = getattr(record,key)
+        counts[value] += 1
+    return counts
 
 
 def top(records: Iterable[Record], n: int = 10) -> list[tuple[str, str, int]]:
