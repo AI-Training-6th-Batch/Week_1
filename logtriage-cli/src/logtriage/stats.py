@@ -31,9 +31,15 @@ def count_by(records: Iterable[Record], key: str) -> Counter:
 
 def top(records: Iterable[Record], n: int = 10) -> list[tuple[str, str, int]]:
     """Most frequent (component, code) pairs: the first thing on-call should read."""
-    # TODO 2c: count (component, code) pairs; return [(component, code, count), ...] most common first.
-    raise NotImplementedError("TODO 2c: top")
-
+    counts = Counter()
+    for record in records:
+        pair = (record.component,record.code)
+        counts[pair] += 1
+        
+    result =[]
+    for (component,code), count in counts.most_common (n):
+        result.append((component,code,count))
+    return result
 
 def bursts(records: Iterable[Record], window_min: int = 5, threshold: int = 20) -> list[dict]:
     """Time windows where one component logs at least `threshold` matching records.
