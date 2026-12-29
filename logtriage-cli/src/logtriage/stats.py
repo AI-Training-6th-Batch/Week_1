@@ -50,7 +50,29 @@ def bursts(records: Iterable[Record], window_min: int = 5, threshold: int = 20) 
     #         3. merge windows that follow each other (start + window == next start).
     #         4. return dicts {component, start, end, count}, biggest count first.
     #   Spec: tests/test_stats.py and tests/test_real_logs.py
-    raise NotImplementedError("TODO 3: bursts")
+    counts = Counter()
+    for record in records:
+        minute = record.time.minute - record.time.minute % window_min
+        start = record.time.replace(minute=minute, second=0, microsecond=0)
+        counts[(record.component, start)] += 1
+        
+    hot = []
+    for (component, start), count in counts.items():
+        if count >= threshold:
+            hot.append((component, start, count))
+    hot.sort()
+    
+    result = []
+    for component, start, count in hot:
+        end = start + dt.timedelta(minutes=window_min)
+        if result and result[-1]["component"] == component and result[-1]["end"] == start:
+            result[-1]["end"] = end
+            result[-1]["count"] += count
+        else:
+            result.append({"component": component, "start": start, "end": end, "count": count})
+    result.sort(key=lambda burst: burst["count"], reverse=True)
+    return result
+    
 
 
 def numeric_summary(records: Iterable[Record], field: str) -> dict | None:

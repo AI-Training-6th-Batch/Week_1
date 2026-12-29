@@ -76,7 +76,7 @@ def read_records(paths: Iterable[str], stats: ParseStats | None = None) -> Itera
                     
                     if len(stats.examples) <5:
                         stats.examples.append (line.strip()[:80])
-                        continue
+                    continue
                     
                 stats.records +=1
                 yield record
