@@ -70,12 +70,42 @@ def cmd_bursts(a):
 
 
 def cmd_report(a):
-    # TODO 5: build a markdown report and print it, or write it to a.out and print "wrote <path>".
-    #   Sections: title "# Log triage report"; files read; lines, records and malformed counts;
-    #   "## Top errors" table (top 5 ERROR pairs); "## Bursts" table (WARN or worse, a.window,
-    #   a.threshold); "## API latency (ms)" from numeric_summary of wms-api records' "ms" field.
-    #   Return 0, or 1 if a file is missing.
-    raise NotImplementedError("TODO 5: report")
+      
+    recs, ps = _load(a.files, "DEBUG")
+    if recs is None:
+        return 1
+
+    lines = ["# Log triage report", "", "Files read:", ""]
+    for path in a.files:
+        lines.append(f"- {path}")
+    lines += ["", f"- lines: {ps.lines}", f"- records: {ps.records}", f"- malformed: {ps.malformed}", ""]
+
+    lines += ["## Top errors", "", "| component | code | count |", "|---|---|---|"]
+    for component, code, count in S.top(S.at_least(recs, "ERROR"), 5):
+        lines.append(f"| {component} | {code} | {count} |")
+
+    lines += ["", "## Bursts", "", "| component | start | end | count |", "|---|---|---|---|"]
+    for b in S.bursts(S.at_least(recs, "WARN"), a.window, a.threshold):
+        lines.append(f"| {b['component']} | {b['start']:%Y-%m-%d %H:%M} | {b['end']:%H:%M} | {b['count']} |")
+
+    lines += ["", "## API latency (ms)", ""]
+    api = [r for r in recs if r.system == "wms-api"]
+    s = S.numeric_summary(api, "ms")
+    if s is None:
+        lines.append("No data.")
+    else:
+        lines += ["| n | min | mean | p95 | max |", "|---|---|---|---|---|"]
+        lines.append(f"| {s['n']} | {s['min']} | {s['mean']} | {s['p95']} | {s['max']} |")
+    lines.append("")
+   
+    text = "\n".join(lines)
+    if a.out:
+        with open(a.out, "w", encoding="utf-8") as file:
+            file.write(text)
+        print(f"wrote {a.out}")
+    else:
+        print(text)
+    return 0
 
 
 def build_parser():

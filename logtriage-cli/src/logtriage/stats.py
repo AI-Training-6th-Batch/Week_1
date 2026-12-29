@@ -72,9 +72,6 @@ def bursts(records: Iterable[Record], window_min: int = 5, threshold: int = 20) 
 
 def numeric_summary(records: Iterable[Record], field: str) -> dict | None:
     """min / mean / p95 / max of a numeric field such as 'ms' or 'dwell_ms'."""
-    # TODO 4: collect float(r.fields[field]) where the value is a number; return None if none.
-    #   Return {"n", "min", "mean" (1 decimal), "p95", "max"}. p95 = sorted value at index
-    #   int(round(0.95 * (n - 1))).
     
     values = []
     for record in records:
