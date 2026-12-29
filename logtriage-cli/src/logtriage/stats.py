@@ -12,8 +12,12 @@ SEVERITY = {"DEBUG": 0, "INFO": 1, "WARN": 2, "ERROR": 3, "CRITICAL": 4}
 
 def at_least(records: Iterable[Record], level: str) -> list[Record]:
     """Records at `level` or more severe."""
-    # TODO 2a: keep records whose SEVERITY is >= SEVERITY[level].
-    raise NotImplementedError("TODO 2a: at_least")
+    result = []
+    for record in records:
+        if SEVERITY[record.level] >= SEVERITY[level]:
+            result.append(record)
+    return result
+    
 
 
 def count_by(records: Iterable[Record], key: str) -> Counter:
