@@ -70,7 +70,7 @@ def cmd_bursts(a):
 
 
 def cmd_report(a):
-      
+
     recs, ps = _load(a.files, "DEBUG")
     if recs is None:
         return 1
@@ -97,7 +97,7 @@ def cmd_report(a):
         lines += ["| n | min | mean | p95 | max |", "|---|---|---|---|---|"]
         lines.append(f"| {s['n']} | {s['min']} | {s['mean']} | {s['p95']} | {s['max']} |")
     lines.append("")
-   
+
     text = "\n".join(lines)
     if a.out:
         with open(a.out, "w", encoding="utf-8") as file:

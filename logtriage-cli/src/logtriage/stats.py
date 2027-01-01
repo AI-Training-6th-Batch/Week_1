@@ -17,7 +17,7 @@ def at_least(records: Iterable[Record], level: str) -> list[Record]:
         if SEVERITY[record.level] >= SEVERITY[level]:
             result.append(record)
     return result
-    
+
 
 
 def count_by(records: Iterable[Record], key: str) -> Counter:
@@ -35,7 +35,7 @@ def top(records: Iterable[Record], n: int = 10) -> list[tuple[str, str, int]]:
     for record in records:
         pair = (record.component,record.code)
         counts[pair] += 1
-        
+
     result =[]
     for (component,code), count in counts.most_common (n):
         result.append((component,code,count))
@@ -44,19 +44,19 @@ def top(records: Iterable[Record], n: int = 10) -> list[tuple[str, str, int]]:
 def bursts(records: Iterable[Record], window_min: int = 5, threshold: int = 20) -> list[dict]:
     """Time windows where one component logs at least `threshold` matching records.
     Windows are aligned to the clock (14:00, 14:05, ...). Adjacent hot windows are merged."""
-   
+
     counts = Counter()
     for record in records:
         minute = record.time.minute - record.time.minute % window_min
         start = record.time.replace(minute=minute, second=0, microsecond=0)
         counts[(record.component, start)] += 1
-        
+
     hot = []
     for (component, start), count in counts.items():
         if count >= threshold:
             hot.append((component, start, count))
     hot.sort()
-    
+
     result = []
     for component, start, count in hot:
         end = start + dt.timedelta(minutes=window_min)
@@ -67,12 +67,12 @@ def bursts(records: Iterable[Record], window_min: int = 5, threshold: int = 20) 
             result.append({"component": component, "start": start, "end": end, "count": count})
     result.sort(key=lambda burst: burst["count"], reverse=True)
     return result
-    
+
 
 
 def numeric_summary(records: Iterable[Record], field: str) -> dict | None:
     """min / mean / p95 / max of a numeric field such as 'ms' or 'dwell_ms'."""
-    
+
     values = []
     for record in records:
         try:

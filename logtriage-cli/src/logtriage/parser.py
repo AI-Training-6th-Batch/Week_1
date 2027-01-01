@@ -28,7 +28,7 @@ class Record:
 
 
 def parse_fields(text: str) -> dict:
-    
+
     result = {}
     for item in text.split():
         key,sign,value=item.partition ("=")
@@ -38,12 +38,12 @@ def parse_fields(text: str) -> dict:
 
 
 def parse_line(line: str) -> Record | None:
-        
+
     parts = line.rstrip("\n").split("|")
     if len(parts) != 5:
         return None
     time, level, componenet, code, rest = (p.strip() for p in parts)
-    
+
     if level not in LEVELS or not componenet or not code:
         return None
     try:
@@ -62,7 +62,7 @@ class ParseStats:
 
 
 def read_records(paths: Iterable[str], stats: ParseStats | None = None) -> Iterator[Record]:
-        
+
     stats = stats if stats is not None else ParseStats()
     for path in paths:
         with open(path, encoding="utf-8", errors="replace") as file:
@@ -73,10 +73,10 @@ def read_records(paths: Iterable[str], stats: ParseStats | None = None) -> Itera
                 record= parse_line(line)
                 if record is None:
                     stats.malformed +=1
-                    
+
                     if len(stats.examples) <5:
                         stats.examples.append (line.strip()[:80])
                     continue
-                    
+
                 stats.records +=1
                 yield record
