@@ -1,8 +1,8 @@
 """Counting, ranking, and finding bursts. Pure functions: easy to test."""
 from __future__ import annotations
 
-import datetime as dt  # noqa: F401  (you will need it for TODO 3)
-from collections import Counter, defaultdict  # noqa: F401  (you will need it for TODO 3)
+import datetime as dt  
+from collections import Counter, defaultdict  
 from typing import Iterable
 
 from logtriage.parser import Record
