@@ -1,0 +1,94 @@
+"""Counting, ranking, and finding bursts. Pure functions: easy to test."""
+from __future__ import annotations
+
+import datetime as dt  
+from collections import Counter, defaultdict  
+from typing import Iterable
+
+from logtriage.parser import Record
+
+SEVERITY = {"DEBUG": 0, "INFO": 1, "WARN": 2, "ERROR": 3, "CRITICAL": 4}
+
+
+def at_least(records: Iterable[Record], level: str) -> list[Record]:
+    """Records at `level` or more severe."""
+    result = []
+    for record in records:
+        if SEVERITY[record.level] >= SEVERITY[level]:
+            result.append(record)
+    return result
+
+
+
+def count_by(records: Iterable[Record], key: str) -> Counter:
+    """Count records by an attribute: 'level', 'system', 'component' or 'code'."""
+    counts = Counter()
+    for record in records:
+        value = getattr(record,key)
+        counts[value] += 1
+    return counts
+
+
+def top(records: Iterable[Record], n: int = 10) -> list[tuple[str, str, int]]:
+    """Most frequent (component, code) pairs: the first thing on-call should read."""
+    counts = Counter()
+    for record in records:
+        pair = (record.component,record.code)
+        counts[pair] += 1
+
+    result =[]
+    for (component,code), count in counts.most_common (n):
+        result.append((component,code,count))
+    return result
+
+def bursts(records: Iterable[Record], window_min: int = 5, threshold: int = 20) -> list[dict]:
+    """Time windows where one component logs at least `threshold` matching records.
+    Windows are aligned to the clock (14:00, 14:05, ...). Adjacent hot windows are merged."""
+
+    counts = Counter()
+    for record in records:
+        minute = record.time.minute - record.time.minute % window_min
+        start = record.time.replace(minute=minute, second=0, microsecond=0)
+        counts[(record.component, start)] += 1
+
+    hot = []
+    for (component, start), count in counts.items():
+        if count >= threshold:
+            hot.append((component, start, count))
+    hot.sort()
+
+    result = []
+    for component, start, count in hot:
+        end = start + dt.timedelta(minutes=window_min)
+        if result and result[-1]["component"] == component and result[-1]["end"] == start:
+            result[-1]["end"] = end
+            result[-1]["count"] += count
+        else:
+            result.append({"component": component, "start": start, "end": end, "count": count})
+    result.sort(key=lambda burst: burst["count"], reverse=True)
+    return result
+
+
+
+def numeric_summary(records: Iterable[Record], field: str) -> dict | None:
+    """min / mean / p95 / max of a numeric field such as 'ms' or 'dwell_ms'."""
+
+    values = []
+    for record in records:
+        try:
+            values.append(float(record.fields[field]))
+        except (KeyError, ValueError):
+            continue
+
+    if not values:
+        return None
+
+    values.sort()
+    n = len(values)
+    return {
+        "n": n,
+        "min": values[0],
+        "mean": round(sum(values) / n, 1),
+        "p95": values[int(round(0.95 * (n - 1)))],
+        "max": values[-1],
+    }
